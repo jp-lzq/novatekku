@@ -192,44 +192,16 @@ export const DEVELOPMENT_LOGS: DevelopmentLogEntry[] = [
   },
   {
     period: '2026.11',
-    phase: { en: 'AI', zh: 'AI', ja: 'AI' },
+    phase: { en: 'AI & Security', zh: 'AI・安全', ja: 'AI・セキュリティ' },
     title: {
-      en: 'Rebuilt how NOVA AI understands and answers price questions',
-      zh: '重新设计 NOVA AI 理解和回答价格问题的方式',
-      ja: 'NOVA AI の質問理解と価格回答を再設計',
+      en: 'AI, overseas comparison and security',
+      zh: 'AI、海外比较与安全',
+      ja: 'AI・海外比較・セキュリティ',
     },
     content: {
-      en: 'NOVA AI now reads models, capacities, colours and quantities from casual wording, follows up questions such as "and 512GB?", answers from verified price facts with trends and overseas prices, checks every amount in its answers, and is scored on a 160-question benchmark (94%).',
-      zh: 'NOVA AI 现在能从口语里读出机型、容量、颜色和台数，能接上“那 512 呢？”这样的追问，用核实过的价格、涨跌和海外价回答，并逐个核对回答里的金额；在 160 道题的自动考试中正确率 94%。',
-      ja: '話し言葉から機種・容量・色・台数を読み取り、「512GB は？」のような続きの質問にも対応。確認済みの価格・値動き・海外価格をもとに答え、回答中の金額を照合します。160 問の採点で正答率 94% です。',
-    },
-  },
-  {
-    period: '2026.11',
-    phase: { en: 'Comparison', zh: '比较功能', ja: '比較機能' },
-    title: {
-      en: 'Where to sell: Japan, Hong Kong and the US, by colour and by store',
-      zh: '哪里卖最划算：日本、香港、美国，按颜色和按店比较',
-      ja: 'どこで売るか：日本・香港・アメリカ、カラー別・店舗別の比較',
-    },
-    content: {
-      en: 'Product and global pages show which market pays the most in yen with a plain recommendation. NOVA AI names the US buyers behind overseas prices, answers by colour, compares the stores you name, and tells you whether a price you hope for is reached. Overseas prices are checked for outliers before they are stored.',
-      zh: '商品页和全球页按日元显示哪个市场收得最高，并给出简单建议。NOVA AI 会说出海外价格是哪家美国店给的，能按颜色回答，能比较你指定的店，还能告诉你想要的价格能不能卖到。海外价格入库前会先剔除异常值。',
-      ja: '商品ページとグローバルページで、どの市場が円換算で一番高いかとおすすめを表示。NOVA AI は海外価格の買取店名、カラー別の価格、指定した店舗どうしの比較、希望価格に届くかどうかに答えます。海外価格は保存前に異常値を確認しています。',
-    },
-  },
-  {
-    period: '2026.11',
-    phase: { en: 'Security', zh: '安全', ja: 'セキュリティ' },
-    title: {
-      en: 'Hardened the servers and the collection monitoring',
-      zh: '加强服务器安全与采集监控',
-      ja: 'サーバーの防御と収集の監視を強化',
-    },
-    content: {
-      en: 'Applied all pending security updates with daily automatic patching, switched server access to keys only, cleared every known dependency vulnerability, and added health checks that flag stores whose price collection is failing.',
-      zh: '安装全部积压的安全补丁并改为每天自动更新，服务器登录改为只用密钥，清零已知的依赖漏洞，并加入采集健康检查，自动标出采集出问题的店铺。',
-      ja: '保留中のセキュリティ更新をすべて適用して毎日自動で更新するようにし、サーバーへのログインを鍵のみに変更。既知の依存パッケージの脆弱性をなくし、価格収集に問題のある店舗を自動で示す監視を加えました。',
+      en: 'Strengthened AI answers and overseas price comparison, and hardened server security.',
+      zh: '强化 AI 回答与海外价格比较，并提升服务器安全性。',
+      ja: 'AI回答と海外価格比較を強化し、サーバーの安全性を高めました。',
     },
   },
 ]
