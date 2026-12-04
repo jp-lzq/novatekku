@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../i18n'
 import { formatMoney } from './currency'
-import { useWhereToSell, type WhereToSellMarket, type WhereToSellResponse } from './data'
+import { useWhereToSell, type WhereToSellMarket, type WhereToSellResponse, type WhereToSellStore } from './data'
 import { MARKETS, capacityLabel, japanTime } from './markets'
 import { globalText, type GlobalText } from './text'
 
@@ -131,6 +131,8 @@ export function WhereToSell({ model, capacity, tone = 'dark', className = 'mt-3'
 
 function MarketBar({ entry, top, tone, text }: { entry: WhereToSellMarket; top: number; tone: Tone; text: GlobalText }) {
   const style = TONES[tone]
+  const [open, setOpen] = useState(false)
+  const stores = entry.stores ?? []
   const best = entry.rank === 1
   const width = top > 0 ? Math.max(4, Math.round((entry.price_jpy / top) * 100)) : 0
   return (
@@ -150,10 +152,45 @@ function MarketBar({ entry, top, tone, text }: { entry: WhereToSellMarket; top: 
       <div className={`mt-1 h-2 overflow-hidden rounded-full ${style.track}`}>
         <div className={`h-full rounded-full ${best ? style.bestBar : style.bar}`} style={{ width: `${width}%` }} />
       </div>
-      <p className={`mt-0.5 flex justify-between text-[11px] ${style.muted}`}>
-        <span>{entry.buyers ? text.whereToSell.buyers(entry.buyers) : ''}</span>
+      <p className={`mt-0.5 flex justify-between gap-2 text-[11px] ${style.muted}`}>
+        <span className="flex items-baseline gap-2">
+          {entry.buyers ? text.whereToSell.buyers(entry.buyers) : ''}
+          {stores.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              className="underline decoration-dotted underline-offset-2 hover:opacity-80"
+              data-testid="where-to-sell-stores-toggle"
+            >
+              {open ? text.whereToSell.hideStores : text.whereToSell.showStores(stores.length)}
+            </button>
+          )}
+        </span>
         <span className="tabular-nums">{best ? '' : text.whereToSell.behind(yen(entry.behind_top))}</span>
       </p>
+      {open && stores.length > 1 && <StoreList stores={stores} tone={tone} />}
     </li>
+  )
+}
+
+/** The best buyers behind one market's price, in the market's currency and in yen. */
+function StoreList({ stores, tone }: { stores: WhereToSellStore[]; tone: Tone }) {
+  const style = TONES[tone]
+  return (
+    <ol className={`mt-1.5 space-y-1 rounded-xl px-3 py-2 text-xs ${style.track}`} data-testid="where-to-sell-stores">
+      {stores.map((store, index) => (
+        <li key={store.store} className="flex items-baseline justify-between gap-2">
+          <span className={`min-w-0 truncate ${style.strong}`}>
+            <span className={`mr-1.5 tabular-nums ${style.muted}`}>{index + 1}</span>
+            {store.store}
+          </span>
+          <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
+            {store.currency !== 'JPY' && <span className={style.muted}>{formatMoney(store.price, store.currency)}</span>}
+            <span className={style.strong}>{store.price_jpy !== null ? yen(store.price_jpy) : '-'}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   )
 }

@@ -42,6 +42,8 @@ const TEXT = {
       highest: '最高値',
       behind: (amount: string) => `最高値より ${amount} 安い`,
       buyers: (count: number) => `${count}件の見積もり`,
+      showStores: (count: number) => `上位${count}店を見る`,
+      hideStores: '閉じる',
       advice: {
         japan_best: (amount: string) => `日本で売るのが一番高いです。海外の最高値より ${amount} 高く買い取られています。`,
         overseas_small: (market: string, amount: string, percent: string) => `${market}の方が ${amount}（${percent}%）高いですが、送料・手数料・為替でほぼ消えるため、日本で売るのが現実的です。`,
@@ -100,6 +102,8 @@ const TEXT = {
       highest: '最高价',
       behind: (amount: string) => `比最高价低 ${amount}`,
       buyers: (count: number) => `${count} 个报价`,
+      showStores: (count: number) => `查看前${count}家店`,
+      hideStores: '收起',
       advice: {
         japan_best: (amount: string) => `在日本卖最高，比海外最高价还高 ${amount}。`,
         overseas_small: (market: string, amount: string, percent: string) => `${market}高 ${amount}（${percent}%），但运费、手续费和汇率差基本会吃掉这部分，在日本卖更实际。`,
@@ -158,6 +162,8 @@ const TEXT = {
       highest: 'Highest',
       behind: (amount: string) => `${amount} below the best`,
       buyers: (count: number) => `${count} quotes`,
+      showStores: (count: number) => `Top ${count} buyers`,
+      hideStores: 'Hide',
       advice: {
         japan_best: (amount: string) => `Japan pays the most: ${amount} more than the best price abroad.`,
         overseas_small: (market: string, amount: string, percent: string) => `${market} pays ${amount} (${percent}%) more, but shipping, fees and the exchange rate usually eat that, so selling in Japan is the practical choice.`,
