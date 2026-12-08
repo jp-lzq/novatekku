@@ -528,3 +528,14 @@ def test_load_market_store_snapshots_keeps_each_stores_latest_fresh_price(db):
     assert rows[1]["capacity"] == "256" and rows[1]["market"] == "us"
     assert load_market_store_snapshots(db, set()) == []
     assert load_market_store_snapshots(db, {"iPhone 16e"}) == []
+
+
+def test_market_price_above_every_named_store_has_no_best_store():
+    rows = [{"market": "hk", "store": "星輝回收", "model": "iPhone 17 Pro", "capacity": "256", "color_code": "silver",
+             "price": 10700, "currency": "HKD"},
+            {"market": "hk", "store": "收機王", "model": "iPhone 17 Pro", "capacity": "256", "color_code": "silver",
+             "price": 10310, "currency": "HKD"}]
+    markets = [{"market": "hk", "price": 10800, "currency": "HKD"}]
+    attach_store_rankings(markets, rows, "iPhone 17 Pro", "256", RATES)
+    assert [store["store"] for store in markets[0]["stores"]] == ["星輝回收", "收機王"]
+    assert "best_store" not in markets[0]

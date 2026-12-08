@@ -80,5 +80,8 @@ def attach_store_rankings(markets: list[dict], store_rows: list[dict], model: st
         stores = store_ranking(store_rows, entry["market"], model, capacity, rates)
         if stores:
             entry["stores"] = stores
-            entry["best_store"] = stores[0]["store"]
+            # name a store for the market price only when that store pays it (US: the best buyer is the price;
+            # Hong Kong: the price is the Sin Tat board and the named shops pay less)
+            if stores[0]["price"] >= entry["price"]:
+                entry["best_store"] = stores[0]["store"]
     return markets
