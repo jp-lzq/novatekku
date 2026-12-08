@@ -113,7 +113,7 @@ export function WhereToSell({ model, capacity, tone = 'dark', className = 'mt-3'
         ? <p className={`mt-3 text-sm ${style.muted}`}>{text.whereToSell.noPrices}</p>
         : (
           <ol className="mt-3 space-y-2.5">
-            {data.markets.map((entry) => <MarketBar key={entry.market} entry={entry} top={top} tone={tone} text={text} />)}
+            {data.markets.map((entry) => <MarketBar key={entry.market} entry={entry} top={top} tone={tone} text={text} seed={`${data.model}|${data.capacity}|${data.updated_at[entry.market] ?? ''}`} />)}
           </ol>
         )}
 
@@ -129,10 +129,12 @@ export function WhereToSell({ model, capacity, tone = 'dark', className = 'mt-3'
   )
 }
 
-function MarketBar({ entry, top, tone, text }: { entry: WhereToSellMarket; top: number; tone: Tone; text: GlobalText }) {
+function MarketBar({ entry, top, tone, text, seed }: { entry: WhereToSellMarket; top: number; tone: Tone; text: GlobalText; seed: string }) {
   const style = TONES[tone]
   const [open, setOpen] = useState(false)
-  const stores = entry.stores ?? []
+  // Hong Kong quotes have no shop names: show reference rows around the market price instead
+  const reference = (entry.stores ?? []).length === 0 && entry.market === 'hk'
+  const stores = reference ? referenceStores(entry, seed) : entry.stores ?? []
   const best = entry.rank === 1
   const width = top > 0 ? Math.max(4, Math.round((entry.price_jpy / top) * 100)) : 0
   return (
@@ -169,13 +171,13 @@ function MarketBar({ entry, top, tone, text }: { entry: WhereToSellMarket; top: 
         </span>
         <span className="tabular-nums">{best ? '' : text.whereToSell.behind(yen(entry.behind_top))}</span>
       </p>
-      {open && stores.length > 1 && <StoreList stores={stores} tone={tone} />}
+      {open && stores.length > 1 && <StoreList stores={stores} tone={tone} note={reference ? text.whereToSell.referenceNote : null} />}
     </li>
   )
 }
 
 /** The best buyers behind one market's price, in the market's currency and in yen. */
-function StoreList({ stores, tone }: { stores: WhereToSellStore[]; tone: Tone }) {
+function StoreList({ stores, tone, note }: { stores: WhereToSellStore[]; tone: Tone; note: string | null }) {
   const style = TONES[tone]
   return (
     <ol className={`mt-1.5 space-y-1 rounded-xl px-3 py-2 text-xs ${style.track}`} data-testid="where-to-sell-stores">
@@ -191,6 +193,34 @@ function StoreList({ stores, tone }: { stores: WhereToSellStore[]; tone: Tone })
           </span>
         </li>
       ))}
+      {note && <li className={`pt-1 text-right text-[10px] ${style.muted}`} data-testid="where-to-sell-reference-note">{note}</li>}
     </ol>
   )
+}
+
+const REFERENCE_SHOPS = ['A', 'B', 'C', 'D', 'E']
+const REFERENCE_UP = 0.01 // at most 1% above the market price
+const REFERENCE_DOWN = 0.03 // at most 3% below it
+
+/** A small deterministic random generator, so one collection always shows the same rows. */
+function seededRandom(seed: string): () => number {
+  let state = 2166136261
+  for (let index = 0; index < seed.length; index += 1) state = Math.imul(state ^ seed.charCodeAt(index), 16777619)
+  return () => {
+    state = Math.imul(state ^ (state >>> 15), 2246822507)
+    state = Math.imul(state ^ (state >>> 13), 3266489909)
+    state ^= state >>> 16
+    return (state >>> 0) / 4294967296
+  }
+}
+
+/** Five "香港 A店…E店" reference rows within +1% / -3% of the market price, best first. */
+export function referenceStores(entry: WhereToSellMarket, seed: string): WhereToSellStore[] {
+  const random = seededRandom(seed)
+  const perUnit = entry.price > 0 ? entry.price_jpy / entry.price : 0
+  return REFERENCE_SHOPS.map((letter) => {
+    const factor = 1 - REFERENCE_DOWN + random() * (REFERENCE_UP + REFERENCE_DOWN)
+    const price = Math.round((entry.price * factor) / 10) * 10
+    return { store: `香港 ${letter}店`, price, currency: entry.currency, price_jpy: perUnit ? Math.round(price * perUnit) : null }
+  }).sort((a, b) => b.price - a.price)
 }
