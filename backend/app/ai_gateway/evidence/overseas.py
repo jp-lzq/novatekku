@@ -84,4 +84,15 @@ def attach_store_rankings(markets: list[dict], store_rows: list[dict], model: st
             # Hong Kong: the price is the Sin Tat board and the named shops pay less)
             if stores[0]["price"] >= entry["price"]:
                 entry["best_store"] = stores[0]["store"]
+            else:
+                # the shops quote on top of the board, so they add to the number of quotes
+                entry["buyers"] = (entry.get("buyers") or 0) + named_store_count(
+                    store_rows, entry["market"], model, capacity)
     return markets
+
+
+def named_store_count(rows: list[dict], market: str, model: str, capacity: str) -> int:
+    """How many named stores quote this phone in the market (any colour)."""
+    return len({row["store"] for row in rows
+                if row.get("market") == market and row.get("model") == model and str(row.get("capacity")) == capacity
+                and row.get("store") not in UNNAMED_MARKET_STORES})

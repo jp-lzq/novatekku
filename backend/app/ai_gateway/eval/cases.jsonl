@@ -180,3 +180,6 @@
 {"id": "en-target-01", "lang": "en", "q": "can I get 200,000 yen for my iPhone 17 Pro 256GB?", "expect": {"intent": "target_price", "models": ["iPhone 17 Pro"], "capacities": ["256"], "target": 200000}}
 {"id": "en-target-02", "lang": "en", "q": "will a 17 pro max 512 sell for at least 230k?", "expect": {"intent": "target_price", "models": ["iPhone 17 Pro Max"], "capacities": ["512"], "target": 230000}}
 {"id": "en-price-target-none", "lang": "en", "q": "how much is the 17 pro 256 worth", "expect": {"intent": "price_quote", "models": ["iPhone 17 Pro"], "capacities": ["256"], "target": null}}
+{"id": "ja-hkshop-01", "lang": "ja", "q": "香港でどの店が17 Pro 256を一番高く買う？", "expect": {"intent": "overseas_market", "models": ["iPhone 17 Pro"], "capacities": ["256"], "markets": ["hk"]}}
+{"id": "zh-hkshop-01", "lang": "zh", "q": "香港哪家店收17 Pro Max 512最高", "expect": {"intent": "overseas_market", "models": ["iPhone 17 Pro Max"], "capacities": ["512"], "markets": ["hk"]}}
+{"id": "en-hkshop-01", "lang": "en", "q": "which shop in Hong Kong pays the most for an iPhone 17 256GB?", "expect": {"intent": "overseas_market", "models": ["iPhone 17"], "capacities": ["256"], "markets": ["hk"]}}

@@ -132,6 +132,35 @@ export function GlobalBoard({ entry, currency, rates }: { entry: ModelBoards; cu
 const TOP_STORES = 5
 
 /** Store-by-store prices for one model, like the Japanese price table: every capacity, best first. */
+type StoreQuote = MarketStoreResponse['products'][number]['stores'][number]
+
+// the market-wide board ("香港") is the market price itself, not one of the shops
+const MARKET_BOARD_STORES = new Set(['香港'])
+
+/**
+ * One ranking per capacity: each store's best quote over every colour it prices
+ * (US buyers quote without a colour, Hong Kong shops per colour), best first.
+ */
+export function storeRows(products: MarketStoreResponse['products'], model: string): { capacity: string; stores: StoreQuote[] }[] {
+  const byCapacity = new Map<string, Map<string, StoreQuote>>()
+  for (const product of products) {
+    if (product.model !== model) continue
+    const stores = byCapacity.get(product.capacity) ?? new Map<string, StoreQuote>()
+    for (const quote of product.stores) {
+      if (MARKET_BOARD_STORES.has(quote.store)) continue
+      const current = stores.get(quote.store)
+      if (!current || quote.price > current.price) stores.set(quote.store, quote)
+    }
+    byCapacity.set(product.capacity, stores)
+  }
+  return [...byCapacity.entries()]
+    .map(([capacity, stores]) => ({
+      capacity,
+      stores: [...stores.values()].sort((a, b) => b.price - a.price || a.store.localeCompare(b.store)),
+    }))
+    .filter((row) => row.stores.length > 0)
+}
+
 export function StoreRanking({ model, data, currency, rates }: {
   model: string
   data: MarketStoreResponse | undefined
@@ -141,7 +170,7 @@ export function StoreRanking({ model, data, currency, rates }: {
   const { language } = useI18n()
   const text = globalText(language)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const rows = (data?.products ?? []).filter((row) => row.model === model && row.color_code === null && row.stores.length > 0)
+  const rows = storeRows(data?.products ?? [], model)
   if (!data || rows.length === 0) return null
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-[#121317] p-4" data-testid="store-ranking">

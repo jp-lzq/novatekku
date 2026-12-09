@@ -535,7 +535,18 @@ def test_market_price_above_every_named_store_has_no_best_store():
              "price": 10700, "currency": "HKD"},
             {"market": "hk", "store": "收機王", "model": "iPhone 17 Pro", "capacity": "256", "color_code": "silver",
              "price": 10310, "currency": "HKD"}]
-    markets = [{"market": "hk", "price": 10800, "currency": "HKD"}]
+    markets = [{"market": "hk", "price": 10800, "currency": "HKD", "buyers": 2}]
     attach_store_rankings(markets, rows, "iPhone 17 Pro", "256", RATES)
     assert [store["store"] for store in markets[0]["stores"]] == ["星輝回收", "收機王"]
     assert "best_store" not in markets[0]
+    assert markets[0]["buyers"] == 4  # the board's two quotes and the two shops
+
+
+def test_named_store_count_ignores_the_board_and_other_phones():
+    from app.ai_gateway.evidence.overseas import named_store_count
+
+    rows = [{"market": "hk", "store": name, "model": "iPhone 17 Pro", "capacity": "256"} for name in ("香港", "A", "A", "B")]
+    rows += [{"market": "hk", "store": "C", "model": "iPhone 17 Pro", "capacity": "512"},
+             {"market": "us", "store": "D", "model": "iPhone 17 Pro", "capacity": "256"}]
+    assert named_store_count(rows, "hk", "iPhone 17 Pro", "256") == 2
+    assert named_store_count(rows, "hk", "iPhone 16e", "128") == 0

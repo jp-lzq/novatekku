@@ -147,3 +147,32 @@ def test_idle_is_ordered_after_problems():
     from app.web.services.collection_health import STATES
 
     assert STATES.index("idle") > STATES.index("degraded") and STATES.index("idle") < STATES.index("healthy")
+
+
+def test_shop_rates_payload():
+    import json as _json
+
+    from app.web.routers.admin import shop_rates_payload
+
+    options = {"shop_rates": [
+        {"store": "星輝回收", "discount": 0.9, "confirmed": "2026-12-08", "long_term": True},
+        {"store": "OK Store", "discount": 1.8, "confirmed": "2026-11-01"},
+        {"store": "壊れ", "discount": "x", "confirmed": "2026-12-08"},
+        {"store": "新店", "discount": 2.0, "confirmed": "2026-12-09"},
+    ]}
+    detail = _json.dumps({"shop_rates": {"active": [{"store": "星輝回収"}, {"store": "星輝回收"}], "stale": ["OK Store"],
+                                         "invalid": ["壊れ"], "saved": 40}})
+    payload = shop_rates_payload(options, detail)
+    assert payload["last_saved"] == 40
+    assert [(item["store"], item["status"], item["long_term"]) for item in payload["items"]] == [
+        ("星輝回收", "active", True), ("OK Store", "stale", False), ("壊れ", "invalid", False), ("新店", "pending", False)]
+    assert payload["items"][0]["discount"] == 0.9 and payload["items"][0]["confirmed"] == "2026-12-08"
+
+
+def test_shop_rates_payload_without_rates_or_run():
+    from app.web.routers.admin import shop_rates_payload
+
+    assert shop_rates_payload({}, None) is None
+    payload = shop_rates_payload({"shop_rates": [{"store": "A", "discount": 1, "confirmed": "2026-12-08"}]}, "not json")
+    assert payload == {"items": [{"store": "A", "discount": 1, "confirmed": "2026-12-08", "long_term": False,
+                                  "status": "pending"}], "last_saved": None}

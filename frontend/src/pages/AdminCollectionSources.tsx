@@ -36,6 +36,53 @@ interface CollectionSource {
   last_run?: CollectionRunSummary | null
   last_success_at?: string | null
   health?: SourceHealth
+  shop_rates?: ShopRates | null
+}
+
+interface ShopRate {
+  store: string
+  discount: number | null
+  confirmed: string | null
+  long_term: boolean
+  status: 'active' | 'stale' | 'invalid' | 'pending'
+}
+
+interface ShopRates {
+  items: ShopRate[]
+  last_saved?: number | null
+}
+
+const rateStatus: Record<ShopRate['status'], { label: string; tone: string }> = {
+  active: { label: '使用中', tone: 'bg-emerald-50 text-emerald-700' },
+  stale: { label: '期限切れ', tone: 'bg-amber-50 text-amber-700' },
+  invalid: { label: '設定エラー', tone: 'bg-rose-50 text-rose-700' },
+  pending: { label: '次回から', tone: 'bg-slate-100 text-slate-600' },
+}
+
+function ShopRatesTable({ rates }: { rates: ShopRates }) {
+  return (
+    <div className="rounded-xl border border-slate-200 p-3">
+      <p className="flex items-baseline justify-between text-xs font-semibold text-slate-600">
+        香港の店舗（先達価格からの比率）
+        {rates.last_saved != null && <span className="font-normal text-slate-400">前回保存 {rates.last_saved} 件</span>}
+      </p>
+      <table className="mt-2 w-full text-xs">
+        <thead className="text-left text-slate-400">
+          <tr><th className="py-1 font-normal">店舗</th><th className="font-normal">比率</th><th className="font-normal">確認日</th><th className="font-normal">状態</th></tr>
+        </thead>
+        <tbody>
+          {rates.items.map((rate) => (
+            <tr key={rate.store} className="border-t border-slate-100">
+              <td className="py-1.5 text-slate-700">{rate.store}</td>
+              <td className="tabular-nums text-slate-700">{rate.discount != null ? `-${rate.discount}%` : '-'}</td>
+              <td className="tabular-nums text-slate-500">{rate.confirmed ?? '-'}{rate.long_term && <span className="ml-1 text-slate-400">（長期）</span>}</td>
+              <td><span className={`rounded px-1.5 py-0.5 ${rateStatus[rate.status].tone}`}>{rateStatus[rate.status].label}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 }
 
 const kindLabels: Record<string, string> = { official: '公式サイト', sheet: '表データ', apple_retail: 'Apple 定価', market: '海外市場' }
@@ -143,6 +190,7 @@ export default function AdminCollectionSources() {
                 {source.unsupported_reason && <p className="text-slate-500">対象外の理由：{source.unsupported_reason}</p>}
                 {run?.error_message && <p className="break-words text-rose-600">エラー：{run.error_message}</p>}
                 {source.parser && <p className="text-slate-500">解析方式：{source.parser}</p>}
+                {source.shop_rates && <ShopRatesTable rates={source.shop_rates} />}
                 {source.public_url && <p className="break-all text-slate-500">公開ページ：{source.public_url}</p>}
                 <ul className="space-y-1">
                   {source.urls.map((url) => <li key={url} className="break-all font-mono text-xs text-slate-600">{url}</li>)}

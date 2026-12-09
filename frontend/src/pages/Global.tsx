@@ -64,6 +64,7 @@ export default function Global() {
   const marketUpdated = tab === 'hk' || tab === 'us' ? updated[tab] : null
   // the US lists every buyer; Hong Kong is shown as one market ("香港"), so it has no ranking
   const usStores = useMarketStores('us', tab === 'us')
+  const hkStores = useMarketStores('hk', tab === 'hk')
 
   return (
     <GlobalShell tab={tab} tabHref={(value) => href(value, selected?.number)} currency={currency} manualCurrency={manual} onCurrency={choose}>
@@ -101,7 +102,7 @@ export default function Global() {
                   ? <GlobalBoard entry={entry} currency={currency} rates={rates} />
                   : <MarketTable board={entry[tab]!} currency={currency} rates={rates} />}
                 {tab === 'global' && <WhereToSell model={entry.model} />}
-                {tab === 'us' && <StoreRanking model={entry.model} data={usStores.data} currency={currency} rates={rates} />}
+                {(tab === 'us' || tab === 'hk') && <StoreRanking model={entry.model} data={tab === 'us' ? usStores.data : hkStores.data} currency={currency} rates={rates} />}
               </section>
             ))}
           </div>

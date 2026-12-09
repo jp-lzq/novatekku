@@ -668,8 +668,29 @@ def admin_collection_sources(
             "last_success_at": success.get(source.name),
             "health": assess(recent.get((run_type, source.name), []), enabled=source.enabled,
                              unsupported=bool(source.unsupported_reason)).to_dict(),
+            "shop_rates": shop_rates_payload(json.loads(source.options or "{}"), run.detail if run else None),
         })
     return {"items": items, "health_summary": summarise(item["health"]["state"] for item in items)}
+
+
+def shop_rates_payload(options: dict, last_detail: str | None) -> dict | None:
+    """Hong Kong shops priced on this board: each rate and whether the last run used it."""
+    rates = options.get("shop_rates") or []
+    if not rates:
+        return None
+    try:
+        last = (json.loads(last_detail) if last_detail else {}).get("shop_rates") or {}
+    except (TypeError, ValueError):
+        last = {}
+    used = {entry.get("store") for entry in last.get("active") or []}
+    stale, invalid = set(last.get("stale") or []), set(last.get("invalid") or [])
+    items = []
+    for entry in rates:
+        store = str((entry or {}).get("store") or "")
+        status = "active" if store in used else "stale" if store in stale else "invalid" if store in invalid else "pending"
+        items.append({"store": store, "discount": (entry or {}).get("discount"), "confirmed": (entry or {}).get("confirmed"),
+                      "long_term": (entry or {}).get("long_term") is True, "status": status})
+    return {"items": items, "last_saved": last.get("saved")}
 
 
 def _run_payload(run: CollectionRun) -> dict:
