@@ -9,6 +9,8 @@ from __future__ import annotations
 
 LABELS = {
     "ja": {
+        "forecast": "{date}予測 {price}（{low}〜{high}、{change}）", "forecast_none": "来週の予測：{reason}",
+        "forecast_insufficient_data": "履歴が足りないため予測なし", "forecast_no_clear_trend": "はっきりした傾向がないため予測なし",
         "store_compare": "店舗比較", "rank_of": "{rank}位/{n}店", "rank": "{rank}位",
         "store_wins": "{winner}が {other}より {gap} 高い", "store_tie": "同額",
         "store_unquoted": "{store}: この機種・容量の価格はありません",
@@ -41,6 +43,8 @@ LABELS = {
         "not_shown": "ほかに {models} もありますが、一度に扱うのは 4 機種までです",
     },
     "zh": {
+        "forecast": "{date}预测 {price}（{low}~{high}，{change}）", "forecast_none": "下周预测：{reason}",
+        "forecast_insufficient_data": "历史数据不足，不做预测", "forecast_no_clear_trend": "没有明显趋势，不做预测",
         "store_compare": "店铺比较", "rank_of": "第{rank}/{n}家", "rank": "第{rank}",
         "store_wins": "{winner}比{other}高 {gap}", "store_tie": "同价",
         "store_unquoted": "{store}：这个机型和容量没有报价",
@@ -73,6 +77,8 @@ LABELS = {
         "not_shown": "还有 {models}，一次最多处理 4 个机型",
     },
     "en": {
+        "forecast": "forecast for {date}: {price} ({low}-{high}, {change})", "forecast_none": "next week: {reason}",
+        "forecast_insufficient_data": "not enough history to forecast", "forecast_no_clear_trend": "no clear trend, no forecast",
         "store_compare": "store comparison", "rank_of": "#{rank} of {n}", "rank": "#{rank}",
         "store_wins": "{winner} pays {gap} more than {other}", "store_tie": "same price",
         "store_unquoted": "{store}: no price for this model and capacity",
@@ -188,6 +194,18 @@ def color_line(colors: dict, text: dict, language: str) -> str | None:
     return None
 
 
+def forecast_line(model: str, entry: dict, text: dict) -> str | None:
+    forecast = entry.get("forecast") or {}
+    head = f"{model} {capacity_label(entry['capacity'])}: "
+    if forecast.get("status") == "ok":
+        return head + text["forecast"].format(date=forecast["target_date"][5:].replace("-", "/"), price=yen(forecast["predicted"]),
+                                              low=yen(forecast["low"]), high=yen(forecast["high"]),
+                                              change=yen(forecast["change"], True))
+    if forecast.get("status"):
+        return head + text["forecast_none"].format(reason=text[f"forecast_{forecast['status']}"])
+    return None
+
+
 def advice_text(comparison: dict, text: dict) -> str:
     """The recommendation of a global comparison as one sentence (plus the Japanese trend when it matters)."""
     market = comparison.get("best_overseas_market")
@@ -274,6 +292,10 @@ def render_evidence(evidence: dict, language: str = "ja") -> list[str]:
             lines.append(_quote_line(item["model"], entry, text))
             if entry.get("colors") and len(item.get("capacities") or []) == 1:
                 line = color_line(entry["colors"], text, language)
+                if line:
+                    lines.append(line)
+            if evidence.get("intent") == "sell_timing":
+                line = forecast_line(item["model"], entry, text)
                 if line:
                     lines.append(line)
             if entry.get("global") and evidence.get("intent") == "overseas_market":

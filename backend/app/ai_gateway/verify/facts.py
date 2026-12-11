@@ -53,6 +53,10 @@ def known_values(evidence: dict) -> dict[tuple[str, int], list[str]]:
                 for store in market.get("stores") or []:
                     _add(values, store.get("currency") or market.get("currency") or "", store.get("price"), f"{label} {store.get('store')}")
                     _add(values, "JPY", store.get("price_jpy"), f"{label} {store.get('store')} in yen")
+            forecast = entry.get("forecast") or {}
+            if forecast.get("status") == "ok":
+                for key in ("predicted", "low", "high", "change"):
+                    _add(values, "JPY", forecast.get(key), f"{name} forecast {key}")
             colors = entry.get("colors") or {}
             for color in colors.get("colors") or []:
                 _add(values, "JPY", color.get("best_price"), f"{name} {color.get('code')} ({color.get('best_store')})")

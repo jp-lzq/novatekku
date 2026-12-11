@@ -63,9 +63,9 @@ CUES: dict[str, tuple[tuple[str, float], ...]] = {
         (r"compare|comparison|versus|difference|which (one|is better)|or the|price gap", 2.5),
     ),
     SELL_TIMING: (
-        (r"いつ売|今売|売り時|タイミング|待つべき|待った方|値下がり|値上がり|下が[るりっ]|上が[るりっ]|今後|が出たら|発売(後|され)", 3.0),
-        (r"什么时候卖|現在卖|现在卖|何时卖|时机|時機|会跌|会降|会涨|等等再卖|再等|跌价|降价|涨价|发布后|出了以后|出来以后", 3.0),
-        (r"when (should|to) (i )?sell|sell now|good time|wait|price drop|drop|going (up|down)|trend|after .{0,20}(launch|release|comes out)", 3.0),
+        (r"いつ売|今売|売り時|タイミング|待つべき|待った方|値下がり|値上がり|下が[るりっ]|上が[るりっ]|今後|が出たら|発売(後|され)|来週|予想|予測|見通し", 3.0),
+        (r"什么时候卖|現在卖|现在卖|何时卖|时机|時機|会跌|会降|会涨|等等再卖|再等|跌价|降价|涨价|发布后|出了以后|出来以后|下周|下星期|预测|預測|走势", 3.0),
+        (r"when (should|to) (i )?sell|sell now|good time|wait|price drop|drop|going (up|down)|trend|after .{0,20}(launch|release|comes out)|next week|forecast|predict", 3.0),
     ),
     OVERSEAS_MARKET: (
         (r"海外|外国|国外|overseas|abroad|global|全球|世界|in the world|worldwide|internationally", 2.0),

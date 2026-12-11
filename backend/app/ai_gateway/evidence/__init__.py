@@ -9,6 +9,7 @@ this package looks them up and returns, for each model and capacity:
 - Hong Kong and United States prices converted to yen (overseas.py) and
   every market ranked with a recommendation of where to sell (global_compare.py);
 - the price of each colour and of the colour asked about (colors.py);
+- next week's best price with a range, when the history shows a trend (forecast.py);
 - the stores named in the question side by side (store_compare.py);
 - whether the price the user hopes for is reached, and where (target_price.py);
 - a total when several phones are sold together (bulk.py).
@@ -27,6 +28,7 @@ from sqlalchemy.orm import Session
 
 from .bulk import bulk_total
 from .colors import summarise_colors
+from .forecast import forecast_week
 from .global_compare import global_comparison
 from .loaders import load_color_rows, load_daily_best, load_market_snapshots, load_market_store_snapshots
 from .matching import index_rows, match_device
@@ -93,7 +95,8 @@ def build_price_evidence(
         for capacity in match.capacities:
             rows = index[match.model][capacity]
             quotes = summarise_quotes(rows)
-            trend = summarise_trend(daily_best.get((match.model, capacity), []), today)
+            history = daily_best.get((match.model, capacity), [])
+            trend = summarise_trend(history, today)
             overseas = attach_store_rankings(
                 compare_markets(quotes.get("best_price"), best_overseas(market_rows, match.model, capacity), fx_rates),
                 market_store_rows, match.model, capacity, fx_rates)
@@ -101,6 +104,7 @@ def build_price_evidence(
                 "capacity": capacity,
                 "quotes": quotes,
                 "trend": trend,
+                "forecast": forecast_week(history, today),
                 "overseas": overseas,
                 "global": global_comparison(quotes, overseas, trend) if overseas else None,
                 "colors": summarise_colors(color_rows, match.model, capacity, device.get("color")),

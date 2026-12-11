@@ -183,3 +183,6 @@
 {"id": "ja-hkshop-01", "lang": "ja", "q": "香港でどの店が17 Pro 256を一番高く買う？", "expect": {"intent": "overseas_market", "models": ["iPhone 17 Pro"], "capacities": ["256"], "markets": ["hk"]}}
 {"id": "zh-hkshop-01", "lang": "zh", "q": "香港哪家店收17 Pro Max 512最高", "expect": {"intent": "overseas_market", "models": ["iPhone 17 Pro Max"], "capacities": ["512"], "markets": ["hk"]}}
 {"id": "en-hkshop-01", "lang": "en", "q": "which shop in Hong Kong pays the most for an iPhone 17 256GB?", "expect": {"intent": "overseas_market", "models": ["iPhone 17"], "capacities": ["256"], "markets": ["hk"]}}
+{"id": "ja-forecast-01", "lang": "ja", "q": "17 pro 256 は来週いくらになる？", "expect": {"intent": "sell_timing", "models": ["iPhone 17 Pro"], "capacities": ["256"]}}
+{"id": "zh-forecast-01", "lang": "zh", "q": "17 pro max 512 下周价格预测", "expect": {"intent": "sell_timing", "models": ["iPhone 17 Pro Max"], "capacities": ["512"]}}
+{"id": "en-forecast-01", "lang": "en", "q": "what will the iPhone 17 256GB buyback price be next week?", "expect": {"intent": "sell_timing", "models": ["iPhone 17"], "capacities": ["256"]}}
