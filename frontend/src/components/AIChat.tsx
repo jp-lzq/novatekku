@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Send, Sparkles, X } from 'lucide-react'
 import { apiPost } from '../lib/api'
 import { useI18n, type Language } from '../i18n'
+import { AIProgress, TypedText } from './AIProgress'
 
 interface Message {
   id: string
@@ -19,27 +20,27 @@ const COPY: Record<Language, { subtitle: string; examples: string[]; note: strin
   en: {
     subtitle: 'Smartphone and local price assistant',
     examples: [
-      'Which store pays the most for iPhone 17 Pro Max 256GB?',
+      'Which store pays the most for iPhone 18 Pro Max 256GB?',
+      'Does the iPhone Duo sell for more in Hong Kong?',
       'How do I move data from Android to iPhone?',
-      'Why is my phone battery draining so quickly?',
     ],
     note: 'NOVA prices come from the local price database.',
   },
   zh: {
     subtitle: '手机知识与本地价格助手',
     examples: [
-      'iPhone 17 Pro Max 256GB 现在哪家价格最高？',
+      'iPhone 18 Pro Max 256GB 现在哪家价格最高？',
+      'iPhone Duo 在香港卖会更贵吗？',
       '安卓手机怎么把数据转到 iPhone？',
-      '手机电池掉电很快，应该怎么检查？',
     ],
     note: '回收价格读取 NOVA 本地价格数据库。',
   },
   ja: {
     subtitle: 'スマホ相談・ローカル価格アシスタント',
     examples: [
-      'iPhone 17 Pro Max 256GB は今どの店舗が一番高いですか？',
+      'iPhone 18 Pro Max 256GB は今どの店舗が一番高いですか？',
+      'iPhone Duo は香港とどちらが高く売れますか？',
       'Android から iPhone へデータを移す方法は？',
-      'スマホのバッテリー消費が早い原因を教えてください。',
     ],
     note: '買取価格は NOVA のローカル価格データベースを参照します。',
   },
@@ -174,7 +175,9 @@ export default function AIChat() {
                         : 'max-w-[88%] rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 text-slate-800 shadow-sm sm:max-w-[80%]'
                     }
                   >
-                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.content}</p>
+                    {message.role === 'assistant'
+                      ? <TypedText text={message.content} className="whitespace-pre-wrap break-words text-sm leading-relaxed" />
+                      : <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.content}</p>}
                     <span className={message.role === 'user' ? 'mt-1 block text-xs text-violet-200' : 'mt-1 block text-xs text-slate-400'}>
                       {message.timestamp.toLocaleTimeString(language === 'zh' ? 'zh-CN' : language === 'en' ? 'en-US' : 'ja-JP', {
                         hour: '2-digit',
@@ -206,16 +209,8 @@ export default function AIChat() {
 
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
-                    <div className="flex gap-1">
-                      {[0, 150, 300].map((delay) => (
-                        <span
-                          key={delay}
-                          className="h-2 w-2 animate-bounce rounded-full bg-slate-400"
-                          style={{ animationDelay: `${delay}ms` }}
-                        />
-                      ))}
-                    </div>
+                  <div className="rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3 shadow-sm">
+                    <AIProgress language={language} compact />
                   </div>
                 </div>
               )}

@@ -5,6 +5,7 @@ import AdStrip from '../components/AdStrip'
 import { apiGet, apiPost } from '../lib/api'
 import { getCsrfHeaders } from '../lib/member'
 import { useI18n, type Language } from '../i18n'
+import { AIProgress, TypedText } from '../components/AIProgress'
 
 interface ChatMessage {
   id: string
@@ -30,8 +31,8 @@ const COPY: Record<Language, {
     title: 'What would you like to know?',
     lead: 'Ask about smartphones or analyze the latest local buyback prices.',
     examples: [
-      'Which store pays the most for iPhone 17 Pro Max 256GB?',
-      'Is now a good time to sell my iPhone?',
+      'Which store pays the most for iPhone 18 Pro Max 256GB?',
+      'Does the iPhone Duo sell for more in Hong Kong?',
       'How do I move data from Android to iPhone?',
     ],
     databaseNote: 'Price answers use NOVA local market data.',
@@ -42,8 +43,8 @@ const COPY: Record<Language, {
     title: '今天想了解什么？',
     lead: '可以问手机问题，也可以分析最新的本地回收价格。',
     examples: [
-      'iPhone 17 Pro Max 256GB 现在哪家价格最高？',
-      '现在适合卖掉我的 iPhone 吗？',
+      'iPhone 18 Pro Max 256GB 现在哪家价格最高？',
+      'iPhone Duo 在香港卖会更贵吗？',
       '安卓手机怎么把数据转到 iPhone？',
     ],
     databaseNote: '价格回答使用 NOVA 本地市场数据。',
@@ -54,8 +55,8 @@ const COPY: Record<Language, {
     title: '今日は何を知りたいですか？',
     lead: 'スマートフォンの相談も、最新のローカル買取価格の分析もできます。',
     examples: [
-      'iPhone 17 Pro Max 256GB は今どの店舗が一番高いですか？',
-      '今はiPhoneを売る良いタイミングですか？',
+      'iPhone 18 Pro Max 256GB は今どの店舗が一番高いですか？',
+      'iPhone Duo は香港とどちらが高く売れますか？',
       'AndroidからiPhoneへデータを移す方法は？',
     ],
     databaseNote: '価格の回答にはNOVAのローカル市場データを使用します。',
@@ -173,16 +174,16 @@ export default function AI() {
                     {message.role === 'user' ? 'YOU' : 'N'}
                   </div>
                   <div className={`min-w-0 rounded-2xl px-4 py-3.5 sm:px-5 ${message.role === 'user' ? 'bg-white ring-1 ring-black/[0.06]' : 'bg-transparent'}`}>
-                    <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 sm:text-base sm:leading-8">{message.content}</p>
+                    {message.role === 'assistant'
+                      ? <TypedText text={message.content} className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 sm:text-base sm:leading-8" />
+                      : <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 sm:text-base sm:leading-8">{message.content}</p>}
                   </div>
                 </article>
               ))}
               {isLoading && (
                 <div className="grid grid-cols-[36px_1fr] gap-3 sm:grid-cols-[42px_1fr] sm:gap-4">
                   <div className="grid h-9 w-9 place-items-center rounded-xl bg-slate-950 text-xs font-semibold text-white sm:h-10 sm:w-10">N</div>
-                  <div className="flex items-center gap-1.5 px-4 py-4">
-                    {[0, 150, 300].map((delay) => <span key={delay} className="h-2 w-2 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${delay}ms` }} />)}
-                  </div>
+                  <AIProgress language={language} />
                 </div>
               )}
               <div ref={bottomRef} />
