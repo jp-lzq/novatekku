@@ -1,4 +1,15 @@
 import { ArrowRight, ArrowUpRight, Database, LineChart, Sparkles } from 'lucide-react'
+
+const CODE_URL = 'https://github.com/jp-lzq/novatekku'
+
+/** GitHub's mark (lucide no longer ships brand icons). */
+function GitHubMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  )
+}
 import { type Language, useI18n } from '../i18n'
 
 type CompanyCopy = {
@@ -9,6 +20,7 @@ type CompanyCopy = {
   aiButton: string
   productEyebrow: string
   productTitle: string
+  codeTitle: string
   productLead: string
   signalLabel: string
   latestRecordsLabel: string
@@ -27,6 +39,7 @@ const COMPANY_COPY: Record<Language, CompanyCopy> = {
     aiButton: 'Enter AI',
     productEyebrow: 'OUR FIRST PRODUCT',
     productTitle: 'NOVA AI',
+    codeTitle: 'Source code (GitHub)',
     productLead: 'Live iPhone buyback intelligence, powered by local price data and natural conversation.',
     signalLabel: 'LIVE PRICE SIGNAL',
     latestRecordsLabel: 'LATEST DATA RECORDS',
@@ -47,6 +60,7 @@ const COMPANY_COPY: Record<Language, CompanyCopy> = {
     aiButton: '进入 AI',
     productEyebrow: '首个公开产品',
     productTitle: 'NOVA AI',
+    codeTitle: '源代码（GitHub）',
     productLead: '结合本地价格数据与自然对话，实时分析 iPhone 回收市场。',
     signalLabel: '实时价格信号',
     latestRecordsLabel: '最新数据记录数',
@@ -67,6 +81,7 @@ const COMPANY_COPY: Record<Language, CompanyCopy> = {
     aiButton: 'AIへ',
     productEyebrow: '最初の公開プロダクト',
     productTitle: 'NOVA AI',
+    codeTitle: 'ソースコード（GitHub）',
     productLead: 'ローカル価格データと自然な対話を組み合わせた、iPhone買取市場のリアルタイムAIです。',
     signalLabel: 'リアルタイム価格シグナル',
     latestRecordsLabel: '最新データ収録件数',
@@ -129,13 +144,25 @@ export default function CompanyHome() {
               {copy.title}
             </h1>
             <p className="mx-auto mt-7 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">{copy.lead}</p>
-            <a
-              href={PRODUCT_URL}
-              className="mt-9 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white hover:text-slate-950"
-            >
-              {copy.productTitle}
-              <ArrowRight className="h-4 w-4" />
-            </a>
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <a
+                href={PRODUCT_URL}
+                className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white hover:text-slate-950"
+              >
+                {copy.productTitle}
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={CODE_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2.5 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white/80 transition-colors hover:border-white/40 hover:text-white"
+                data-testid="hero-github"
+              >
+                <GitHubMark className="h-4 w-4" />
+                {copy.codeTitle}
+              </a>
+            </div>
           </div>
 
           <div className="relative mx-auto mt-16 max-w-6xl sm:mt-24">

@@ -1,0 +1,31 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://novatekku.com/#organization",
+      "name": "ノーヴァテック株式会社",
+      "alternateName": ["Novatech Co., Ltd.", "NOVATEKKU"],
+      "url": "https://novatekku.com/",
+      "identifier": { "@type": "PropertyValue", "propertyID": "法人番号", "value": "6011101110714" },
+      "address": {
+        "@type": "PostalAddress",
+        "postalCode": "160-0022",
+        "addressRegion": "東京都",
+        "addressLocality": "新宿区",
+        "streetAddress": "新宿2丁目13番10号 武蔵野ビル",
+        "addressCountry": "JP"
+      },
+      "sameAs": ["https://github.com/jp-lzq/novatekku", "https://ai.novatekku.com/"]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": "NOVA AI",
+      "description": "iPhone の買取価格を比較する NOVA AI のソースコード（Web サイト、API、AI ゲートウェイ）",
+      "codeRepository": "https://github.com/jp-lzq/novatekku",
+      "programmingLanguage": ["Python", "TypeScript"],
+      "url": "https://ai.novatekku.com/",
+      "author": { "@id": "https://novatekku.com/#organization" }
+    }
+  ]
+}

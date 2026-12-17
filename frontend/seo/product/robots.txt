@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /members/
+Disallow: /test
+
+Sitemap: https://ai.novatekku.com/sitemap.xml
