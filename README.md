@@ -37,7 +37,7 @@ NOVA AIは、iPhone買取市場の価格比較とスマートフォン相談を�
 
 ## 構成
 
-このリポジトリには Web サイト・データベース・AI ゲートウェイのコードを公開しています。価格収集システムと AI コア（プロンプト・回答ルール）は非公開です。
+このリポジトリには Web サイト・データベース・AI ゲートウェイのコードを公開しています。価格収集システム、本番環境の設定、AI モデルの呼び出し部分は非公開です。非公開側の作業量は [docs/PRIVATE_ACTIVITY.md](docs/PRIVATE_ACTIVITY.md) に日付ごとに記録しています。
 
 | ディレクトリ | 内容 |
 |------|------|
@@ -46,7 +46,10 @@ NOVA AIは、iPhone買取市場の価格比較とスマートフォン相談を�
 | `backend/app/pricing/` | 市場平均、コンセンサス価格、Kライン、標準商品カタログ |
 | `backend/app/db/` | テーブル定義、システム別のデータベース権限、移行コマンド |
 | `backend/app/ai_gateway/` | AI の API、利用回数、質問の前処理（機種・容量・台数の判定と価格選択） |
+| `backend/app/ai_gateway/answers/` | AI のプロンプト、価格の根拠から作るローカル回答（日本語・中国語・英語） |
 | `plugins/` | 単独で使える AI ツール 4 種：見積もり文の構造化、AI 回答の採点、価格の外れ値検出、質問の分類（[一覧](plugins/README.md)） |
+
+`scripts/private_activity.py` は非公開リポジトリの履歴から作業記録を作ります（ファイル名やコードは出しません）。
 
 詳しくは [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) と [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) を参照してください。
 
