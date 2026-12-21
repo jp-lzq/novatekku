@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useI18n } from '../i18n'
-import { GlobalBoard, MarketTable, StoreRanking } from '../global/boards'
-import { useDisplayCurrency, useFxRates, type Currency } from '../global/currency'
-import { useGlobalBoards, useMarketStores, type ModelBoards } from '../global/data'
-import { MARKETS, basePrice, capacityLabel, generationOf, modelSlug, japanTime, parseTab, tabCurrency, type MarketId, type Tab } from '../global/markets'
-import { globalText } from '../global/text'
-import { GlobalShell, Money, PhoneArt } from '../global/ui'
-import { WhereToSell } from '../global/whereToSell'
+import { GlobalBoard, MarketTable, StoreRanking } from './boards'
+import { useFxRates, type Currency } from './currency'
+import { useGlobalBoards, useMarketStores, type ModelBoards } from './data'
+import { MARKETS, basePrice, capacityLabel, generationOf, modelSlug, japanTime, type MarketId, type Tab } from './markets'
+import { globalText } from './text'
+import { Money, PhoneArt } from './ui'
+import { WhereToSell } from './whereToSell'
 
 const MARKET_IDS: MarketId[] = ['jp', 'hk', 'us']
 
@@ -16,20 +16,14 @@ interface Generation {
   models: ModelBoards[]
 }
 
-function href(tab: Tab, generation?: number) {
-  const params = new URLSearchParams()
-  if (tab !== 'global') params.set('m', tab)
-  if (generation) params.set('gen', String(generation))
-  const query = params.toString()
-  return `/global${query ? `?${query}` : ''}`
-}
-
-export default function Global() {
+/**
+ * Hong Kong / US / all-market prices by generation and model, shown inside the Prices page
+ * (?m=global|hk|us).  Generations on the left, one model at a time chosen with tabs.
+ */
+export function GlobalMarkets({ tab, currency }: { tab: Exclude<Tab, 'jp'>; currency: Currency }) {
   const [params, setParams] = useSearchParams()
-  const tab = parseTab(params.get('m'))
   const { language } = useI18n()
   const text = globalText(language)
-  const { currency, manual, choose } = useDisplayCurrency(tabCurrency(tab))
   const { rates, updatedAt } = useFxRates()
   const { models, updated, isLoading, isError } = useGlobalBoards()
 
@@ -72,12 +66,9 @@ export default function Global() {
   const hkStores = useMarketStores('hk', tab === 'hk')
 
   return (
-    <GlobalShell tab={tab} tabHref={(value) => href(value, selected?.number)} currency={currency} manualCurrency={manual} onCurrency={choose}>
+    <div data-testid="global-markets">
       <section className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{text.title}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-400">{text.subtitle}</p>
-        </div>
+        <p className="max-w-2xl text-sm text-slate-500">{text.subtitle}</p>
         <p className="text-xs text-slate-500">
           {text.models(visible.length)}
           {marketUpdated ? ` · ${text.priceUpdated(japanTime(marketUpdated))}` : ''}
@@ -85,9 +76,9 @@ export default function Global() {
         </p>
       </section>
 
-      {(tab === 'hk' || tab === 'us') && <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs text-slate-400">{text.marketNote[tab]}</p>}
+      {(tab === 'hk' || tab === 'us') && <p className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-500">{text.marketNote[tab]}</p>}
       {isLoading && <p className="mt-8 text-sm text-slate-500">{text.loading}</p>}
-      {isError && <p className="mt-8 text-sm text-rose-400">{text.noData}</p>}
+      {isError && <p className="mt-8 text-sm text-rose-600">{text.noData}</p>}
       {!isLoading && !isError && generations.length === 0 && <p className="mt-8 text-sm text-slate-500">{text.noData}</p>}
 
       {selected && (
@@ -114,7 +105,7 @@ export default function Global() {
                       onClick={() => chooseModel(entry)}
                       data-testid={`model-tab-${modelSlug(entry.model)}`}
                       className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
-                        active ? 'border-emerald-400/60 bg-emerald-400/10 font-semibold text-white' : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                        active ? 'border-emerald-400 bg-emerald-50 font-semibold text-slate-900' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                       }`}
                     >
                       <PhoneArt model={entry.model} color={board.colors[0]?.code ?? 'silver'} width={14} />
@@ -130,14 +121,14 @@ export default function Global() {
                 {tab === 'global'
                   ? <GlobalBoard entry={shown} currency={currency} rates={rates} />
                   : <MarketTable board={shown[tab]!} currency={currency} rates={rates} />}
-                {tab === 'global' && <WhereToSell model={shown.model} />}
+                {tab === 'global' && <WhereToSell model={shown.model} tone="light" />}
                 {(tab === 'us' || tab === 'hk') && <StoreRanking model={shown.model} data={tab === 'us' ? usStores.data : hkStores.data} currency={currency} rates={rates} />}
               </section>
             )}
           </div>
         </div>
       )}
-    </GlobalShell>
+    </div>
   )
 }
 
@@ -167,7 +158,7 @@ function GenerationItem({ generation, tab, active, currency, rates, onSelect }: 
       aria-current={active ? 'true' : undefined}
       data-testid={`gen-${generation.number}`}
       className={`flex shrink-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors lg:w-full ${
-        active ? 'border-emerald-400/60 bg-emerald-400/10' : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+        active ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white hover:border-slate-300'
       }`}
     >
       <PhoneArt model={lead.model} color={board.colors[0]?.code ?? 'silver'} width={22} />
@@ -175,7 +166,7 @@ function GenerationItem({ generation, tab, active, currency, rates, onSelect }: 
         <span className="block whitespace-nowrap text-sm font-semibold">iPhone {generation.number}</span>
         <span className="block whitespace-nowrap text-xs text-slate-500">{text.models(generation.models.length)}</span>
         {base?.price != null && tab !== 'global' && (
-          <span className="block whitespace-nowrap text-xs text-slate-400">
+          <span className="block whitespace-nowrap text-xs text-slate-500">
             {capacityLabel(base.capacity)} {text.upTo} <Money amount={base.price} from={board.currency} to={currency} rates={rates} size="sm" compact />
           </span>
         )}

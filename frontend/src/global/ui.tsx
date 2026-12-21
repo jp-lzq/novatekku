@@ -1,83 +1,7 @@
-import { type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { useI18n, type Language } from '../i18n'
-import { CURRENCIES, convert, formatMoney, type Currency } from './currency'
-import { COLOR_HEX, MARKETS, isLarge, phoneShape, type Tab } from './markets'
+import { useI18n } from '../i18n'
+import { convert, formatMoney, type Currency } from './currency'
+import { COLOR_HEX, isLarge, phoneShape } from './markets'
 import { globalText } from './text'
-
-const TABS: Tab[] = ['global', 'jp', 'hk', 'us']
-const LANGUAGES: Language[] = ['zh', 'ja', 'en']
-const LANGUAGE_LABEL: Record<Language, string> = { zh: '中文', ja: '日本語', en: 'English' }
-
-export function GlobalShell({
-  tab,
-  tabHref,
-  currency,
-  manualCurrency,
-  onCurrency,
-  children,
-}: {
-  tab: Tab
-  tabHref: (tab: Tab) => string
-  currency: Currency
-  manualCurrency: Currency | null
-  onCurrency: (value: Currency | 'auto') => void
-  children: ReactNode
-}) {
-  const { language, setLanguage } = useI18n()
-  const text = globalText(language)
-
-  return (
-    <div className="min-h-[100dvh] bg-[#0b0c0f] text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0c0f]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <Link to="/global" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 text-sm font-bold text-black">N</span>
-            <span className="text-sm font-semibold tracking-wide">{text.brand}</span>
-          </Link>
-          <div className="ml-auto flex items-center gap-2">
-            <label className="sr-only" htmlFor="global-language">{text.language}</label>
-            <select
-              id="global-language"
-              value={language}
-              onChange={(event) => setLanguage(event.target.value as Language)}
-              className="h-9 rounded-lg border border-white/15 bg-white/5 px-2 text-xs text-slate-200 outline-none focus:border-emerald-400/60"
-            >
-              {LANGUAGES.map((value) => <option key={value} value={value} className="bg-[#16181d]">{LANGUAGE_LABEL[value]}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="global-currency">{text.currency}</label>
-            <select
-              id="global-currency"
-              data-testid="currency-select"
-              value={manualCurrency ?? 'auto'}
-              onChange={(event) => onCurrency(event.target.value as Currency | 'auto')}
-              className="h-9 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-2 text-xs font-semibold text-emerald-200 outline-none focus:border-emerald-300"
-            >
-              <option value="auto" className="bg-[#16181d]">{text.auto} · {currency}</option>
-              {CURRENCIES.map((value) => <option key={value} value={value} className="bg-[#16181d]">{value}</option>)}
-            </select>
-          </div>
-        </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6" aria-label="markets">
-          {TABS.map((value) => (
-            <Link
-              key={value}
-              to={tabHref(value)}
-              data-testid={`tab-${value}`}
-              className={`flex shrink-0 items-center gap-1 border-b-2 px-2 py-2.5 text-[13px] transition-colors sm:gap-1.5 sm:px-3 sm:text-sm ${
-                tab === value ? 'border-emerald-400 font-semibold text-white' : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <span aria-hidden>{value === 'global' ? '🌐' : MARKETS[value].flag}</span>
-              {text.tabs[value]}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">{children}</main>
-    </div>
-  )
-}
 
 /** Converted price, with the original amount underneath when the currency differs. */
 export function Money({
@@ -103,11 +27,11 @@ export function Money({
   const converted = convert(amount, from, to, rates)
   const sizeClass = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-lg'
   if (compact) {
-    return <span className="font-semibold tabular-nums text-slate-200">{converted == null ? formatMoney(amount, from) : formatMoney(converted, to)}</span>
+    return <span className="font-semibold tabular-nums text-slate-800">{converted == null ? formatMoney(amount, from) : formatMoney(converted, to)}</span>
   }
   return (
     <span className="inline-flex flex-col leading-tight">
-      <span className={`${sizeClass} font-semibold tabular-nums ${emphasis ? 'text-emerald-300' : 'text-slate-50'}`}>
+      <span className={`${sizeClass} font-semibold tabular-nums ${emphasis ? 'text-emerald-700' : 'text-slate-900'}`}>
         {converted == null ? formatMoney(amount, from) : formatMoney(converted, to)}
       </span>
       {from !== to && converted != null && (
@@ -129,12 +53,12 @@ export function Diff({ amount, official, from, to, rates }: {
   const converted = convert(amount - official, from, to, rates)
   const difference = converted ?? amount - official
   const shown = converted == null ? from : to
-  const tone = difference > 0 ? 'text-emerald-400' : difference < 0 ? 'text-rose-400' : 'text-slate-400'
+  const tone = difference > 0 ? 'text-emerald-600' : difference < 0 ? 'text-rose-600' : 'text-slate-500'
   return <span className={`text-xs tabular-nums ${tone}`}>({formatMoney(difference, shown, true)})</span>
 }
 
 export function ColorDot({ color, size = 12 }: { color: string; size?: number }) {
-  return <span className="inline-block shrink-0 rounded-full ring-1 ring-white/30" style={{ width: size, height: size, background: COLOR_HEX[color] ?? '#8b93a1' }} />
+  return <span className="inline-block shrink-0 rounded-full ring-1 ring-black/10" style={{ width: size, height: size, background: COLOR_HEX[color] ?? '#8b93a1' }} />
 }
 
 function shade(hex: string, amount: number) {
@@ -239,8 +163,8 @@ export function SampleBadge({ sample }: { sample: boolean }) {
   const { language } = useI18n()
   const text = globalText(language)
   return sample ? (
-    <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">{text.sample}</span>
+    <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">{text.sample}</span>
   ) : (
-    <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">{text.live}</span>
+    <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">{text.live}</span>
   )
 }

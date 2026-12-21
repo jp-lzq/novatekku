@@ -20,7 +20,7 @@ const COPY: Record<Language, {
 
 export default function ProductNav() {
   const { language, setLanguage, t } = useI18n()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const copy = COPY[language]
   const member = useQuery({
     queryKey: ['current-member'],
@@ -47,6 +47,9 @@ export default function ProductNav() {
     }`
   }
 
+  // the overseas tabs live on the Prices page; "海外相場" is lit on them, "価格" on the Japan tab
+  const overseas = pathname === '/prices' && Boolean(new URLSearchParams(search).get('m')) && new URLSearchParams(search).get('m') !== 'jp'
+  const globalClass = (style: (path: string) => string) => style(overseas ? pathname : '/__none__')
   const mobileClass = (path: string) => `inline-flex h-10 items-center justify-center gap-1.5 text-xs ${
     pathname === path ? 'font-semibold text-violet-700' : 'font-medium text-slate-600'
   }`
@@ -64,7 +67,7 @@ export default function ProductNav() {
             <ClipboardCheck className="h-4 w-4" />
             {copy.assessment}
           </Link>
-          <Link to="/prices" className={navClass('/prices')}>
+          <Link to="/prices" className={navClass(overseas ? '/__none__' : '/prices')}>
             <Tags className="h-4 w-4" />
             {copy.prices}
           </Link>
@@ -72,7 +75,7 @@ export default function ProductNav() {
             <Store className="h-4 w-4" />
             {copy.stores}
           </Link>
-          <Link to="/global" className={navClass('/global')} data-testid="nav-global">
+          <Link to="/prices?m=global" className={globalClass(navClass)} data-testid="nav-global">
             <Globe2 className="h-4 w-4" />
             {copy.global}
           </Link>
@@ -122,7 +125,7 @@ export default function ProductNav() {
           <ClipboardCheck className="h-3.5 w-3.5" />
           {copy.assessment}
         </Link>
-        <Link to="/prices" className={mobileClass('/prices')}>
+        <Link to="/prices" className={mobileClass(overseas ? '/__none__' : '/prices')}>
           <Tags className="h-3.5 w-3.5" />
           {copy.prices}
         </Link>
@@ -130,7 +133,7 @@ export default function ProductNav() {
           <Store className="h-3.5 w-3.5" />
           {copy.stores}
         </Link>
-        <Link to="/global" className={mobileClass('/global')}>
+        <Link to="/prices?m=global" className={globalClass(mobileClass)}>
           <Globe2 className="h-3.5 w-3.5" />
           {copy.global}
         </Link>
