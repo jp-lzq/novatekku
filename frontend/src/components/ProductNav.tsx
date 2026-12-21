@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ClipboardCheck, LogIn, Store, Tags, UserPlus } from 'lucide-react'
+import { ClipboardCheck, Globe2, LogIn, Store, Tags, UserPlus } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useI18n, type Language } from '../i18n'
 import { getCurrentMember } from '../lib/member'
@@ -9,12 +9,13 @@ const COPY: Record<Language, {
   assessment: string
   prices: string
   stores: string
+  global: string
   login: string
   register: string
 }> = {
-  ja: { assessment: '査定', prices: '価格', stores: '店舗', login: 'ログイン', register: '会員登録' },
-  zh: { assessment: '査定', prices: '价格', stores: '店铺', login: '登录', register: '注册' },
-  en: { assessment: 'Valuation', prices: 'Prices', stores: 'Stores', login: 'Log in', register: 'Sign up' },
+  ja: { assessment: '査定', prices: '価格', stores: '店舗', global: '海外相場', login: 'ログイン', register: '会員登録' },
+  zh: { assessment: '査定', prices: '价格', stores: '店铺', global: '全球价格', login: '登录', register: '注册' },
+  en: { assessment: 'Valuation', prices: 'Prices', stores: 'Stores', global: 'Global', login: 'Log in', register: 'Sign up' },
 }
 
 export default function ProductNav() {
@@ -71,6 +72,10 @@ export default function ProductNav() {
             <Store className="h-4 w-4" />
             {copy.stores}
           </Link>
+          <Link to="/global" className={navClass('/global')} data-testid="nav-global">
+            <Globe2 className="h-4 w-4" />
+            {copy.global}
+          </Link>
         </nav>
 
         <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
@@ -112,7 +117,7 @@ export default function ProductNav() {
         </div>
       </div>
 
-      <nav className="grid grid-cols-3 border-t border-slate-100 bg-white px-3 lg:hidden">
+      <nav className="grid grid-cols-4 border-t border-slate-100 bg-white px-3 lg:hidden">
         <Link to="/assessment" className={mobileClass('/assessment')}>
           <ClipboardCheck className="h-3.5 w-3.5" />
           {copy.assessment}
@@ -124,6 +129,10 @@ export default function ProductNav() {
         <Link to="/stores" className={mobileClass('/stores')}>
           <Store className="h-3.5 w-3.5" />
           {copy.stores}
+        </Link>
+        <Link to="/global" className={mobileClass('/global')}>
+          <Globe2 className="h-3.5 w-3.5" />
+          {copy.global}
         </Link>
       </nav>
     </header>

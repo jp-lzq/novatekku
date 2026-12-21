@@ -44,15 +44,20 @@ export default function Global() {
     else generations.push({ number, models: [entry] })
   }
 
-  // ?model=<slug> (older links) selects that model's generation and scrolls to it
+  // ?model=<slug> selects that model (and its generation)
   const linkedModel = params.get('model')
   const linkedGeneration = visible.find((entry) => modelSlug(entry.model) === linkedModel)
   const wanted = Number(params.get('gen')) || (linkedGeneration ? generationOf(linkedGeneration.model) : 0)
   const selected = generations.find((item) => item.number === wanted) ?? generations[0]
 
-  useEffect(() => {
-    if (linkedModel) document.getElementById(`model-${linkedModel}`)?.scrollIntoView({ block: 'start' })
-  }, [linkedModel, selected?.number])
+  // one model of the generation at a time, chosen with the tabs above it (?model=<slug>)
+  const shown = selected?.models.find((entry) => modelSlug(entry.model) === linkedModel) ?? selected?.models[0]
+
+  const chooseModel = (entry: ModelBoards) => {
+    const next = new URLSearchParams(params)
+    next.set('model', modelSlug(entry.model))
+    setParams(next, { replace: true }) // switching tabs should not fill the Back history
+  }
 
   const select = (generation: Generation) => {
     const next = new URLSearchParams(params)
@@ -94,17 +99,41 @@ export default function Global() {
             ))}
           </nav>
 
-          <div className="min-w-0 space-y-8" data-testid="generation-detail">
-            {selected.models.map((entry) => (
-              <section key={entry.model} id={`model-${modelSlug(entry.model)}`} data-testid="model-detail" className="scroll-mt-28">
-                <h2 className="mb-3 text-xl font-semibold">{entry.model}</h2>
+          <div className="min-w-0" data-testid="generation-detail">
+            {selected.models.length > 1 && (
+              <div role="tablist" aria-label="models" data-testid="model-tabs" className="mb-4 flex gap-2 overflow-x-auto pb-1">
+                {selected.models.map((entry) => {
+                  const active = entry === shown
+                  const board = tab === 'global' ? (entry.jp ?? entry.hk ?? entry.us)! : entry[tab]!
+                  return (
+                    <button
+                      key={entry.model}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => chooseModel(entry)}
+                      data-testid={`model-tab-${modelSlug(entry.model)}`}
+                      className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
+                        active ? 'border-emerald-400/60 bg-emerald-400/10 font-semibold text-white' : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                      }`}
+                    >
+                      <PhoneArt model={entry.model} color={board.colors[0]?.code ?? 'silver'} width={14} />
+                      {entry.model}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {shown && (
+              <section key={shown.model} id={`model-${modelSlug(shown.model)}`} data-testid="model-detail">
+                <h2 className="mb-3 text-xl font-semibold">{shown.model}</h2>
                 {tab === 'global'
-                  ? <GlobalBoard entry={entry} currency={currency} rates={rates} />
-                  : <MarketTable board={entry[tab]!} currency={currency} rates={rates} />}
-                {tab === 'global' && <WhereToSell model={entry.model} />}
-                {(tab === 'us' || tab === 'hk') && <StoreRanking model={entry.model} data={tab === 'us' ? usStores.data : hkStores.data} currency={currency} rates={rates} />}
+                  ? <GlobalBoard entry={shown} currency={currency} rates={rates} />
+                  : <MarketTable board={shown[tab]!} currency={currency} rates={rates} />}
+                {tab === 'global' && <WhereToSell model={shown.model} />}
+                {(tab === 'us' || tab === 'hk') && <StoreRanking model={shown.model} data={tab === 'us' ? usStores.data : hkStores.data} currency={currency} rates={rates} />}
               </section>
-            ))}
+            )}
           </div>
         </div>
       )}
