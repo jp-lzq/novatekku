@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.db.models import (
+    FxRateHistory,
     DailyHighPrice,
     MarketPrice,
     MarketStore,
@@ -414,6 +415,20 @@ def _color_prices(db: Session) -> dict:
 
 MARKET_CURRENCY = {"hk": "HKD", "us": "USD"}
 MARKET_MAX_AGE_HOURS = 48
+
+
+@router.get("/prices/fx-history")
+def get_fx_history(days: int = Query(90, ge=1, le=730), db: Session = Depends(get_db)):
+    """Yen per USD / HKD / CNY / EUR for each recorded Japanese day, oldest first."""
+    return PUBLIC_PRICE_CACHE.get_or_set(("fx-history", days), lambda: _fx_history(db, days))
+
+
+def _fx_history(db: Session, days: int) -> dict:
+    since = datetime.now(ZoneInfo("Asia/Tokyo")).date() - timedelta(days=days - 1)
+    by_day: dict[str, dict] = {}
+    for row in db.query(FxRateHistory).filter(FxRateHistory.day >= since).order_by(FxRateHistory.day):
+        by_day.setdefault(row.day.isoformat(), {"day": row.day.isoformat()})[row.currency] = row.rate
+    return {"days": list(by_day.values())}
 
 
 @router.get("/prices/markets")

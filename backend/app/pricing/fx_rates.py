@@ -1,6 +1,7 @@
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from typing import Dict, Any
 
 import httpx
@@ -111,12 +112,71 @@ def get_cached_fx_rates() -> Dict[str, Any]:
     return {"rates": FX_CACHE["rates"], "last_updated": FX_CACHE.get("last_updated")}
 
 
+JST = ZoneInfo("Asia/Tokyo")
+HISTORY_CURRENCIES = ("USD", "HKD", "CNY", "EUR")
+
+
+def record_daily_rates(db, rates: Dict[str, Any], day: date | None = None) -> int:
+    """Keep one rate per currency and Japanese day; a later fetch the same day replaces it.
+
+    Returns how many currencies were written.  The caller commits.
+    """
+    from app.db.models import FxRateHistory
+
+    day = day or datetime.now(JST).date()
+    written = 0
+    for currency in HISTORY_CURRENCIES:
+        value = (rates.get(currency) or {}).get("rate")
+        try:
+            rate = float(value)
+        except (TypeError, ValueError):
+            continue
+        if rate <= 0:
+            continue
+        row = db.query(FxRateHistory).filter_by(day=day, currency=currency).one_or_none()
+        if row is None:
+            db.add(FxRateHistory(day=day, currency=currency, rate=rate))
+        else:
+            row.rate = rate
+        written += 1
+    return written
+
+
+def rates_on(db, day: date) -> Dict[str, float]:
+    """currency -> yen per unit on ``day`` (or the closest earlier day with a record)."""
+    from sqlalchemy import func as sql_func
+
+    from app.db.models import FxRateHistory
+
+    latest = (
+        db.query(FxRateHistory.currency, sql_func.max(FxRateHistory.day).label("day"))
+        .filter(FxRateHistory.day <= day)
+        .group_by(FxRateHistory.currency)
+        .subquery()
+    )
+    rows = db.query(FxRateHistory).join(
+        latest, (FxRateHistory.currency == latest.c.currency) & (FxRateHistory.day == latest.c.day)
+    ).all()
+    return {row.currency: row.rate for row in rows}
+
+
+def update_and_record() -> Dict[str, Any]:
+    """Hourly job: refresh the rates and keep today's in the history table."""
+    payload = update_fx_rates()
+    from app.db.session import SessionLocal
+
+    with SessionLocal() as db:
+        record_daily_rates(db, payload["rates"])
+        db.commit()
+    return payload
+
+
 try:
     from celery import shared_task
 
     @shared_task
     def update_fx_rates_task():
-        return update_fx_rates()
+        return update_and_record()
 
 except ImportError:
     pass

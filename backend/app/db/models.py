@@ -482,6 +482,23 @@ class SiteAd(Base):
     )
 
 
+class FxRateHistory(Base):
+    """Yen per unit of a currency, one row per Japanese day (the day's last fetched rate).
+
+    Lets old Hong Kong / US prices be converted at the rate of their own day.
+    """
+    __tablename__ = "fx_rate_history"
+
+    id = Column(Integer, primary_key=True)
+    day = Column(Date, nullable=False, index=True)
+    currency = Column(String(3), nullable=False)
+    rate = Column(Float, nullable=False)  # yen per 1 unit
+    source = Column(String(40), nullable=False, default="fx_rates_url", server_default="fx_rates_url")
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    __table_args__ = (UniqueConstraint("day", "currency", name="uix_fx_rate_history_day_currency"),)
+
+
 class MarketStore(Base):
     """海外の買取店。日本の stores と同じ役割だが、日本の店舗一覧や比較に混ざらないよう別の表にする。
 

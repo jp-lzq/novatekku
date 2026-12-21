@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n, type Language } from '../i18n'
 import { CURRENCIES, convert, formatMoney, type Currency } from './currency'
@@ -8,17 +8,6 @@ import { globalText } from './text'
 const TABS: Tab[] = ['global', 'jp', 'hk', 'us']
 const LANGUAGES: Language[] = ['zh', 'ja', 'en']
 const LANGUAGE_LABEL: Record<Language, string> = { zh: '中文', ja: '日本語', en: 'English' }
-
-/** Keep the global section out of search results until live data exists. */
-export function useNoIndex() {
-  useEffect(() => {
-    const tag = document.createElement('meta')
-    tag.name = 'robots'
-    tag.content = 'noindex, nofollow'
-    document.head.appendChild(tag)
-    return () => tag.remove()
-  }, [])
-}
 
 export function GlobalShell({
   tab,
@@ -37,7 +26,6 @@ export function GlobalShell({
 }) {
   const { language, setLanguage } = useI18n()
   const text = globalText(language)
-  useNoIndex()
 
   return (
     <div className="min-h-[100dvh] bg-[#0b0c0f] text-slate-100">

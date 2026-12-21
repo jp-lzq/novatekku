@@ -39,6 +39,7 @@ PRICE_TABLES = (
     "market_prices",
     "market_stores",
     "market_store_prices",
+    "fx_rate_history",
 )
 SOURCE_TABLES = ("collection_sources",)
 CONTENT_TABLES = ("site_ads",)  # written only by the owner
