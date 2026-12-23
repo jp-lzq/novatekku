@@ -7,6 +7,7 @@ import { useGlobalBoards, useMarketStores, type ModelBoards } from './data'
 import { MARKETS, basePrice, capacityLabel, generationOf, modelSlug, japanTime, type MarketId, type Tab } from './markets'
 import { globalText } from './text'
 import { Money, PhoneArt } from './ui'
+import { TrendCharts } from './TrendCharts'
 import { WhereToSell } from './whereToSell'
 
 const MARKET_IDS: MarketId[] = ['jp', 'hk', 'us']
@@ -122,6 +123,7 @@ export function GlobalMarkets({ tab, currency }: { tab: Exclude<Tab, 'jp'>; curr
                   ? <GlobalBoard entry={shown} currency={currency} rates={rates} />
                   : <MarketTable board={shown[tab]!} currency={currency} rates={rates} />}
                 {tab === 'global' && <WhereToSell model={shown.model} tone="light" />}
+                <TrendCharts key={shown.model} entry={shown} />
                 {(tab === 'us' || tab === 'hk') && <StoreRanking model={shown.model} data={tab === 'us' ? usStores.data : hkStores.data} currency={currency} rates={rates} />}
               </section>
             )}

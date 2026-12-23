@@ -25,6 +25,8 @@ from app.db.models import (
 )
 from app.infrastructure.ttl_cache import PUBLIC_PRICE_CACHE
 from app.pricing.current_prices import latest_prices_query
+from app.pricing.fx_rates import get_cached_fx_rates
+from app.pricing.market_history import MAX_DAYS as MARKET_HISTORY_MAX_DAYS, market_history
 from app.web.routers.common import public_price_to_dict
 from app.web.routers.members import AuthContext, client_ip, require_admin
 from app.web.services.auth_security import auth_rate_limiter
@@ -415,6 +417,21 @@ def _color_prices(db: Session) -> dict:
 
 MARKET_CURRENCY = {"hk": "HKD", "us": "USD"}
 MARKET_MAX_AGE_HOURS = 48
+
+
+@router.get("/prices/market-history")
+def get_market_history(
+    model: str = Query(..., min_length=1, max_length=100),
+    capacity: str = Query(..., min_length=1, max_length=20),
+    days: int = Query(90, ge=7, le=MARKET_HISTORY_MAX_DAYS),
+    db: Session = Depends(get_db),
+):
+    """Daily best price in Japan, Hong Kong and the US for one phone, with yen at each day's rate."""
+    rates = {code: (entry or {}).get("rate") for code, entry in (get_cached_fx_rates().get("rates") or {}).items()}
+    return PUBLIC_PRICE_CACHE.get_or_set(
+        ("market-history", model, capacity, days),
+        lambda: market_history(db, model, capacity, days, {code: rate for code, rate in rates.items() if rate}),
+    )
 
 
 @router.get("/prices/fx-history")
