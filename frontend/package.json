@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "clsx": "^2.0.0",
     "lightweight-charts": "^5.2.1",
     "lucide-react": "^0.577.0",
